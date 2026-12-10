@@ -1,0 +1,130 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+struct Book {
+    int id;
+    char name[30];
+    struct Book *next;
+};
+
+struct Tree {
+    int id;
+    struct Tree *left, *right;
+};
+
+struct Book *head = NULL;
+struct Tree *root = NULL;
+
+// BST Insert
+struct Tree* insert(struct Tree *r, int id) {
+    if (r == NULL) {
+        r = malloc(sizeof(struct Tree));
+        r->id = id;
+        r->left = r->right = NULL;
+    }
+    else if (id < r->id)
+        r->left = insert(r->left, id);
+    else if (id > r->id)
+        r->right = insert(r->right, id);
+
+    return r;
+}
+
+// Add Book
+void addBook() {
+    struct Book *n = malloc(sizeof(struct Book));
+
+    printf("Enter ID: ");
+    scanf("%d", &n->id);
+
+    printf("Enter Name: ");
+    scanf(" %29[^\n]", n->name);
+
+    n->next = head;
+    head = n;
+
+    root = insert(root, n->id);
+    printf("Book Added!\n");
+}
+
+// Display Books
+void display() {
+    struct Book *t = head;
+
+    while (t != NULL) {
+        printf("\n%d  %s", t->id, t->name);
+        t = t->next;
+    }
+}
+
+// BST Search
+int search(struct Tree *r, int id) {
+    if (r == NULL) return 0;
+    if (r->id == id) return 1;
+
+    if (id < r->id)
+        return search(r->left, id);
+
+    return search(r->right, id);
+}
+
+// Sort Books by Name
+void sortBooks() {
+    struct Book *i, *j;
+    int id;
+    char name[30];
+
+    for (i = head; i != NULL; i = i->next) {
+        for (j = i->next; j != NULL; j = j->next) {
+            if (strcmp(i->name, j->name) > 0) {
+                id = i->id;
+                i->id = j->id;
+                j->id = id;
+
+                strcpy(name, i->name);
+                strcpy(i->name, j->name);
+                strcpy(j->name, name);
+            }
+        }
+    }
+
+    printf("Books Sorted!\n");
+    display();
+}
+
+// Main Function
+int main() {
+    int ch, id;
+
+    do {
+        printf("\n\n1.Add Book");
+        printf("\n2.Display Books");
+        printf("\n3.Search Book");
+        printf("\n4.Sort Books");
+        printf("\n5.Exit");
+        printf("\nEnter Choice: ");
+        scanf("%d", &ch);
+
+        switch(ch) {
+            case 1: addBook(); break;
+            case 2: display(); break;
+
+            case 3:
+                printf("Enter Book ID: ");
+                scanf("%d", &id);
+
+                if (search(root, id))
+                    printf("Book Found!");
+                else
+                    printf("Book Not Found!");
+                break;
+
+            case 4: sortBooks(); break;
+            case 5: printf("Thank You!"); break;
+            default: printf("Invalid Choice!");
+        }
+    } while(ch != 5);
+
+    return 0;
+}
